@@ -527,7 +527,9 @@
 
   <Target Name="GenerateCliRuntimeConfigurationFiles" DependsOnTargets="PublishTargetExtensions">
     <ItemGroup>
-      <BundledTools Include="MSBuild" RemoveResources="false" />
+      <BundledTools Include="MSBuild" RemoveResources="false">
+        <UseWindowsThreadPool Condition="'$(TargetOS)' == 'windows' and '$(UseWindowsThreadPoolForMSBuild)' == 'true'">true</UseWindowsThreadPool>
+      </BundledTools>
       <BundledTools Include="dotnet" RemoveResources="true" />
       <BundledTools Include="NuGet.CommandLine.XPlat" RemoveResources="false" />
 
@@ -551,6 +553,7 @@
 
     <UpdateRuntimeConfig RuntimeConfigPaths="$(OutputPath)$(TargetName).runtimeconfig.json"
                          DestinationPaths="$(OutputPath)%(BundledTools.Identity).runtimeconfig.json"
+                         UseWindowsThreadPool="%(BundledTools.UseWindowsThreadPool)"
                          MicrosoftNetCoreAppVersion="$(MicrosoftNETCoreAppRuntimePackageVersion)"
                          MicrosoftAspNetCoreAppVersion="$(MicrosoftAspNetCoreAppRuntimePackageVersion)" />
 

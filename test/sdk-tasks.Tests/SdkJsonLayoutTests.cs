@@ -140,6 +140,28 @@ public class SdkJsonLayoutTests : SdkTest
         }
     }
 
+    [TestMethod]
+    public void WindowsThreadPoolOptInOnlyChangesTheWindowsMSBuildRuntimeConfig()
+    {
+        const string key = "System.Threading.ThreadPool.UseWindowsThreadPool";
+        JsonProject project = CreateProject();
+        string msbuild = project.Output("MSBuild.runtimeconfig.json");
+        project.Build(new() { ["TargetOS"] = "windows" });
+        JsonNode expected = ReadJson(msbuild);
+        JsonNode? properties = expected["runtimeOptions"]?["configProperties"];
+        Assert.IsNotNull(properties);
+        Assert.IsNull(properties[key]);
+        Dictionary<string, byte[]> original = Contents(project.JsonFiles);
+
+        project.Build(new() { ["TargetOS"] = "windows", ["UseWindowsThreadPoolForMSBuild"] = "true" });
+        properties[key] = true;
+        JsonNode.DeepEquals(ReadJson(msbuild), expected).Should().BeTrue();
+        AssertContents(original.Where(pair => pair.Key != msbuild).ToDictionary());
+
+        project.Build(new() { ["TargetOS"] = "linux", ["UseWindowsThreadPoolForMSBuild"] = "true" });
+        AssertContents(original);
+    }
+
     /// <summary>
     /// Verifies deps edits and reverts produce the same JSON
     /// as clean finalization and stabilize on subsequent unchanged invocations.

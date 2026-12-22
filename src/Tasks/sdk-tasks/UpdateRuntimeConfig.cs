@@ -17,6 +17,8 @@ namespace Microsoft.DotNet.Build.Tasks
 
         public ITaskItem[] DestinationPaths { get; set; }
 
+        public bool UseWindowsThreadPool { get; set; }
+
         [Required]
         public string MicrosoftNetCoreAppVersion { get; set; }
 
@@ -56,6 +58,13 @@ namespace Microsoft.DotNet.Build.Tasks
             else if (framework != null)
             {
                 UpdateFramework(framework);
+            }
+
+            if (UseWindowsThreadPool)
+            {
+                JsonNode options = config["runtimeOptions"] ??= new JsonObject();
+                JsonNode properties = options["configProperties"] ??= new JsonObject();
+                properties["System.Threading.ThreadPool.UseWindowsThreadPool"] = true;
             }
 
             PublishMutationUtilities.WriteFileIfDifferent(destination, config.ToJsonString(s_writeOptions));
